@@ -34,9 +34,18 @@ export async function generateMetadata({
   const { slug } = await params;
   const winery = await getWineryBySlug(slug);
   if (!winery) return { title: "Winery Not Found — Tennessee Wine Trails" };
+  // Root layout's title template already appends "— Tennessee Wine Trails"
+  // to the <title> tag, so `title` stays just the page-specific part or
+  // it'd be duplicated; openGraph/twitter titles aren't templated, so those
+  // spell out the brand themselves for a clear share-card.
+  const title = `${winery.name} in ${winery.city}, ${winery.state}`;
+  const socialTitle = `${winery.name} — Tennessee Wine Trails`;
   return {
-    title: `${winery.name} — Tennessee Wine Trails`,
+    title,
     description: winery.description,
+    alternates: { canonical: `https://winetrailonline.com/winery/${winery.slug}` },
+    openGraph: { title: socialTitle, description: winery.description },
+    twitter: { title: socialTitle, description: winery.description },
   };
 }
 
@@ -79,8 +88,35 @@ export default async function WineryDetailPage({
   const meadWines = allWineryWines.filter((w) => w.style === "mead");
   const wineryCustomTastings = customTastings.filter((t) => t.winery_id === winery.id);
 
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: winery.name,
+    description: winery.description,
+    url: `https://winetrailonline.com/winery/${winery.slug}`,
+    image: winery.hero_image || undefined,
+    telephone: winery.phone || undefined,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: winery.address,
+      addressLocality: winery.city,
+      addressRegion: winery.state,
+      addressCountry: "US",
+    },
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: winery.latitude,
+      longitude: winery.longitude,
+    },
+    sameAs: [winery.website_url, winery.instagram_url].filter(Boolean),
+  };
+
   return (
     <>
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+    />
     <main className="mx-auto flex max-w-md flex-col pb-10">
       <WineryHero winery={wineryWithStatus} />
 

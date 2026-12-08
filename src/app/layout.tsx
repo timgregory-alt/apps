@@ -27,14 +27,42 @@ const inter = Inter({
   display: "swap",
 });
 
+const SITE_URL = "https://winetrailonline.com";
+const SITE_DESCRIPTION =
+  "Plan a self-guided wine trail across Middle Tennessee. Check in at local wineries, earn points, and redeem rewards along the way — free to join.";
+
 export const metadata: Metadata = {
-  title: "Tennessee Wine Trails",
-  description: "Four wineries. One Tennessee wine adventure.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Tennessee Wine Trails — Middle Tennessee Wine Trail Guide",
+    template: "%s — Tennessee Wine Trails",
+  },
+  description: SITE_DESCRIPTION,
+  keywords: [
+    "Tennessee wine trail",
+    "Middle Tennessee wineries",
+    "Tennessee winery app",
+    "wine trail app",
+    "Tennessee wine country",
+  ],
   applicationName: "Tennessee Wine Trails",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
     title: "TN Wine Trails",
+  },
+  openGraph: {
+    title: "Tennessee Wine Trails",
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: "Tennessee Wine Trails",
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Tennessee Wine Trails",
+    description: SITE_DESCRIPTION,
   },
 };
 

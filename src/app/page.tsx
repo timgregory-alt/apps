@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { after } from "next/server";
 import { headers } from "next/headers";
+import type { Metadata } from "next";
 import { ArrowRight, Wine } from "lucide-react";
 import {
   getCurrentUser,
@@ -26,6 +27,22 @@ import { TrailCoverFrame } from "@/components/ui/TrailCoverFrame";
 import { UpcomingEventsSection } from "@/components/events/UpcomingEventsSection";
 import { VineyardVideoBackground } from "@/components/explore/VineyardVideoBackground";
 import { SignupPromptPopup } from "@/components/auth/SignupPromptPopup";
+
+/** Keeps the homepage's description accurate as wineries are added or
+ * removed, rather than hardcoding a winery count or city list that goes
+ * stale the moment the roster changes (as the old static copy did). */
+export async function generateMetadata(): Promise<Metadata> {
+  const wineries = await getTrailWineries(DEFAULT_TRAIL_SLUG);
+  const cities = Array.from(new Set(wineries.map((w) => w.city).filter(Boolean)));
+  const where = cities.length > 0 ? cities.join(", ") : "Middle Tennessee";
+  const description = `Plan a self-guided wine trail across Middle Tennessee — check in at wineries in ${where}, earn points, and redeem rewards along the way. Free to join.`;
+  return {
+    title: "Tennessee Wine Trails — Middle Tennessee Wine Trail Guide",
+    description,
+    openGraph: { description },
+    twitter: { description },
+  };
+}
 
 export default async function HomePage({
   searchParams,
@@ -71,8 +88,28 @@ export default async function HomePage({
   const visited = visitedCount(wineries);
   const hasWineries = wineries.length > 0;
 
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Tennessee Wine Trails",
+    url: "https://winetrailonline.com",
+    description:
+      "Plan a self-guided wine trail across Middle Tennessee — check in at wineries, earn points, and redeem rewards.",
+    ...(hasWineries && {
+      hasPart: wineries.map((w) => ({
+        "@type": "LocalBusiness",
+        name: w.name,
+        url: `https://winetrailonline.com/winery/${w.slug}`,
+      })),
+    }),
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       <VineyardVideoBackground />
       <main className="relative z-10 mx-auto flex max-w-md flex-col gap-8 pb-10">
         <header className="mx-auto w-full max-w-md px-6 pt-[calc(env(safe-area-inset-top)+1.75rem)] text-center">
