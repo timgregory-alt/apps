@@ -4,6 +4,18 @@ import { DEFAULT_TRAIL_SLUG } from "@/lib/seed-data";
 
 const BASE_URL = "https://winetrailonline.com";
 
+// getAllTrails/getTrailWineries go through the cookie-bound Supabase client
+// (next/headers' cookies()), which Next.js forbids calling outside a real
+// request. Without this, Next tries to pre-render /sitemap.xml once at
+// build time — no request exists then, so cookies() throws and the whole
+// build fails. Forcing this route dynamic defers the fetch to each actual
+// request instead, where cookies() is always valid to call (even if it
+// returns none). This didn't surface locally because Supabase isn't
+// configured there, so these functions short-circuit before ever touching
+// cookies() — it only breaks where Supabase is actually configured, i.e.
+// production.
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const trails = await getAllTrails();
   const liveTrails = trails.filter((t) => !t.coming_soon);
