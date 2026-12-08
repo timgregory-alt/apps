@@ -64,6 +64,9 @@ export const metadata: Metadata = {
     title: "Tennessee Wine Trails",
     description: SITE_DESCRIPTION,
   },
+  verification: {
+    google: "wBCXvQdGuAXI2eMBAgK6ZrfQlk9uEIRm9lZrliIjo3I",
+  },
 };
 
 export const viewport: Viewport = {
