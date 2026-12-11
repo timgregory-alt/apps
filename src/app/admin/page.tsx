@@ -12,6 +12,7 @@ import {
   getAllMembersAdmin,
   getMonthlyRevenueTarget,
   getRevenueTargetEquivalents,
+  getWineryStaffLoginSummaryAdmin,
   LIKED_RATING_THRESHOLD,
 } from "@/lib/admin";
 import { getActualRevenueThisMonth } from "@/lib/stripe";
@@ -47,6 +48,7 @@ export default async function AdminDashboardPage() {
     gatedActionAttemptStats,
     members,
     actualRevenueThisMonth,
+    staffLoginSummary,
   ] = await Promise.all([
     getAdminStats(),
     getAdminPeriodTrends(),
@@ -60,7 +62,12 @@ export default async function AdminDashboardPage() {
     getGatedActionAttemptStats(),
     getAllMembersAdmin(),
     getActualRevenueThisMonth(),
+    getWineryStaffLoginSummaryAdmin(),
   ]);
+
+  const recentSignups = [...members].sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  );
 
   const revenueTarget = getMonthlyRevenueTarget(wineries.length);
   const revenuePct = revenueTarget > 0 ? Math.round(((actualRevenueThisMonth ?? 0) / revenueTarget) * 100) : 0;
@@ -501,6 +508,73 @@ export default async function AdminDashboardPage() {
                 </tr>
                 );
               })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h2 className="font-serif-display text-xl text-[var(--color-charcoal)]">Staff Portal Logins</h2>
+        <div className="mt-3 overflow-x-auto rounded-2xl border border-[var(--color-line)] bg-white">
+          <table className="w-full min-w-[420px] text-left text-sm">
+            <thead className="border-b border-[var(--color-line)] text-xs uppercase tracking-wide text-[var(--color-charcoal)]/50">
+              <tr>
+                <th className="px-4 py-3 font-medium">Winery</th>
+                <th className="px-4 py-3 font-medium">Staff Accounts</th>
+                <th className="px-4 py-3 font-medium">Most Recent Login</th>
+              </tr>
+            </thead>
+            <tbody>
+              {wineries.map((w) => {
+                const summary = staffLoginSummary[w.id];
+                return (
+                  <tr key={w.id} className="border-b border-[var(--color-line)] last:border-0">
+                    <td className="px-4 py-3">{w.name}</td>
+                    <td className="px-4 py-3">{summary?.staffCount ?? 0}</td>
+                    <td className="px-4 py-3">
+                      {!summary || summary.staffCount === 0 ? (
+                        <span className="text-[var(--color-charcoal)]/40">No staff access set up</span>
+                      ) : summary.mostRecentSignIn ? (
+                        formatCheckinDate(summary.mostRecentSignIn)
+                      ) : (
+                        <span className="text-[var(--color-burgundy)]">Never signed in</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h2 className="font-serif-display text-xl text-[var(--color-charcoal)]">Recent Signups</h2>
+        <div className="mt-3 overflow-x-auto rounded-2xl border border-[var(--color-line)] bg-white">
+          <table className="w-full min-w-[420px] text-left text-sm">
+            <thead className="border-b border-[var(--color-line)] text-xs uppercase tracking-wide text-[var(--color-charcoal)]/50">
+              <tr>
+                <th className="px-4 py-3 font-medium">Name</th>
+                <th className="px-4 py-3 font-medium">Email</th>
+                <th className="px-4 py-3 font-medium">Signed Up</th>
+              </tr>
+            </thead>
+            <tbody>
+              {recentSignups.length === 0 ? (
+                <tr>
+                  <td className="px-4 py-3 text-[var(--color-charcoal)]/40" colSpan={3}>
+                    No signups yet.
+                  </td>
+                </tr>
+              ) : (
+                recentSignups.slice(0, 15).map((m) => (
+                  <tr key={m.id} className="border-b border-[var(--color-line)] last:border-0">
+                    <td className="px-4 py-3">{m.name ?? "—"}</td>
+                    <td className="px-4 py-3">{m.email ?? "—"}</td>
+                    <td className="px-4 py-3">{formatCheckinDate(m.created_at)}</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
