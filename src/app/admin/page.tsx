@@ -157,8 +157,8 @@ export default async function AdminDashboardPage() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-start gap-4">
-        <div className="min-w-[280px] max-w-sm flex-1 rounded-2xl border border-[var(--color-line)] bg-white p-5">
+      <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="rounded-2xl border border-[var(--color-line)] bg-white p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-charcoal)]/50">
               Monthly Revenue vs. Target
@@ -199,7 +199,7 @@ export default async function AdminDashboardPage() {
           </p>
         </div>
 
-        <div className="min-w-[160px] max-w-[200px] flex-1 rounded-2xl border border-[var(--color-line)] bg-white p-3.5 text-center">
+        <div className="rounded-2xl border border-[var(--color-line)] bg-white p-3.5 text-center">
           <p className="text-[0.65rem] font-medium uppercase tracking-wide text-[var(--color-charcoal)]/50">
             General App QR Code
           </p>
@@ -216,7 +216,7 @@ export default async function AdminDashboardPage() {
           </p>
         </div>
 
-        <div className="min-w-[260px] max-w-xs flex-1 rounded-2xl border border-[var(--color-line)] bg-white p-5 text-center">
+        <div className="rounded-2xl border border-[var(--color-line)] bg-white p-5 text-center">
           <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-charcoal)]/50">
             Signed-Out Engagement
           </p>
@@ -283,7 +283,7 @@ export default async function AdminDashboardPage() {
         </div>
 
         {(Object.keys(homePageViewStats.byCountry).length > 0 || Object.keys(homePageViewStats.byCity).length > 0) && (
-          <div className="min-w-[260px] max-w-xs flex-1 rounded-2xl border border-[var(--color-line)] bg-white p-5">
+          <div className="rounded-2xl border border-[var(--color-line)] bg-white p-5">
             <p className="text-center text-xs font-medium uppercase tracking-wide text-[var(--color-charcoal)]/50">
               Views by Location
             </p>
