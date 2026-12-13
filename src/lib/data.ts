@@ -575,6 +575,25 @@ export async function getUpcomingEventsByWinery(
   }));
 }
 
+/** A single winery's own upcoming events (VIP included, teased the same way
+ * as everywhere else) — for that winery's detail page. */
+export async function getUpcomingEventsForWinery(
+  wineryId: string,
+  isLoggedIn: boolean,
+  isSubscriber = false
+): Promise<LockableWineryEvent[]> {
+  const events = await getAllWineryEvents();
+  const todayISO = new Date().toISOString().slice(0, 10);
+
+  return events
+    .filter((e) => e.winery_id === wineryId && e.event_date >= todayISO)
+    .map((e) => {
+      const lockReason = lockReasonFor(e, isLoggedIn, isSubscriber);
+      return { ...e, locked: lockReason !== null, lockReason };
+    })
+    .sort((a, b) => a.event_date.localeCompare(b.event_date));
+}
+
 /** One VIP event merged with its winery, for the /vip page. */
 export interface VipEvent extends LockableWineryEvent {
   winery_name: string;

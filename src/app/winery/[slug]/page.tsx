@@ -12,11 +12,13 @@ import {
   getWineryHours,
   getWineryWeeklyHours,
   getPrimaryTrailSlugForWinery,
+  getUpcomingEventsForWinery,
   logWineryPageView,
 } from "@/lib/data";
 import { WineryHero } from "@/components/winery/WineryHero";
 import { WineryDescription, WinerySocialRow } from "@/components/winery/WineryInfo";
 import { WineryDetailsList } from "@/components/winery/WineryDetailsList";
+import { WineryEventsSection } from "@/components/winery/WineryEventsSection";
 import { DirectionsButton } from "@/components/winery/DirectionsButton";
 import { WineClubSection } from "@/components/wineclub/WineClubSection";
 import { CheckInFlow } from "@/components/checkin/CheckInFlow";
@@ -71,12 +73,13 @@ export default async function WineryDetailPage({
   after(() => logWineryPageView(winery.id, user?.id ?? null, src === "qr" ? "qr" : null, userAgent));
 
   const trailSlug = await getPrimaryTrailSlugForWinery(winery.id);
-  const [wineries, allWines, customTastings, hoursSeasons, weeklyHours] = await Promise.all([
+  const [wineries, allWines, customTastings, hoursSeasons, weeklyHours, upcomingEvents] = await Promise.all([
     getWineriesWithStatus(user?.id ?? null, trailSlug),
     getWinesWithTastings(user?.id ?? null, trailSlug),
     user ? getCustomWineTastings(user.id) : Promise.resolve([]),
     getWineryHours(winery.id),
     getWineryWeeklyHours(winery.id),
+    getUpcomingEventsForWinery(winery.id, !!user, isSubscriber),
   ]);
   const wineryWithStatus = wineries.find((w) => w.id === winery.id) ?? {
     ...winery,
@@ -177,6 +180,8 @@ export default async function WineryDetailPage({
         )}
 
         <WineryDetailsList winery={winery} hoursSeasons={hoursSeasons} weeklyHours={weeklyHours} />
+
+        <WineryEventsSection events={upcomingEvents} />
 
         {!winery.redeems_rewards && (
           <div className="rounded-2xl border border-[var(--color-gold)]/40 bg-[var(--color-gold-pale)]/20 px-4 py-3 text-center">
