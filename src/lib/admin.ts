@@ -986,3 +986,29 @@ export async function getAllMembersAdmin(): Promise<MemberRow[]> {
     return [];
   }
 }
+
+/** Members who signed up at least `minDaysOld` days ago and have never
+ * completed a check-in anywhere on the trail — the "signed up but never
+ * came back" re-engagement audience. The grace period keeps brand-new
+ * signups out of the list before they've had a real chance to visit. */
+export async function getMembersWithoutCheckinAdmin(minDaysOld = 7): Promise<MemberRow[]> {
+  if (!isSupabaseConfigured) return [];
+  try {
+    const supabase = await createClient();
+    const cutoff = new Date(Date.now() - minDaysOld * 24 * 60 * 60 * 1000).toISOString();
+    const [{ data: members }, { data: checkins }] = await Promise.all([
+      supabase
+        .from("profiles")
+        .select("id, name, email, zip_code, is_subscriber, subscription_status, agreed_to_terms_at, created_at")
+        .eq("is_staff_account", false)
+        .eq("is_admin", false)
+        .lte("created_at", cutoff)
+        .order("created_at", { ascending: true }),
+      supabase.from("checkins").select("user_id"),
+    ]);
+    const checkedInIds = new Set((checkins ?? []).map((c) => c.user_id));
+    return ((members as MemberRow[]) ?? []).filter((m) => !checkedInIds.has(m.id));
+  } catch {
+    return [];
+  }
+}

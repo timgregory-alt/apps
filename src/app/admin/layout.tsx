@@ -44,6 +44,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Link href="/admin/members" className="hover:text-[var(--color-gold)]">
               Members
             </Link>
+            <Link href="/admin/email" className="hover:text-[var(--color-gold)]">
+              Email
+            </Link>
             <Link href="/admin/links" className="hover:text-[var(--color-gold)]">
               Links
             </Link>
