@@ -37,3 +37,28 @@ export async function sendMemberEmailAction(
   if (result.sent === 0) return { error: result.errors[0] ?? "Send failed for an unknown reason." };
   return { sent: result.sent, failed: result.failed };
 }
+
+/** Sends a one-off test to whatever address is typed in, completely outside
+ * the member list — needed because an admin's own account is deliberately
+ * excluded from "members" (see getAllMembersAdmin), so there'd otherwise be
+ * no way to send yourself a preview. */
+export async function sendTestEmailAction(
+  email: string,
+  subject: string,
+  html: string
+): Promise<SendMemberEmailResult> {
+  if (!(await isCurrentUserAdmin())) return { error: "Not authorized" };
+  if (!isResendConfigured) return { error: "RESEND_API_KEY isn't configured yet." };
+  const trimmed = email.trim();
+  if (!trimmed || !trimmed.includes("@")) return { error: "Enter a valid email address." };
+  if (!subject.trim()) return { error: "Subject can't be empty." };
+  if (!html.trim()) return { error: "Email body can't be empty." };
+
+  const result = await sendBulkEmail({
+    recipients: [{ email: trimmed, name: "there" }],
+    subject: `[TEST] ${subject}`,
+    html,
+  });
+  if (result.sent === 0) return { error: result.errors[0] ?? "Send failed for an unknown reason." };
+  return { sent: result.sent, failed: result.failed };
+}

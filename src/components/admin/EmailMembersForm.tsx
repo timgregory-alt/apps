@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { sendMemberEmailAction, type EmailAudience } from "@/app/admin/email/actions";
+import { sendMemberEmailAction, sendTestEmailAction, type EmailAudience } from "@/app/admin/email/actions";
 import { CenteredDialog } from "@/components/ui/CenteredDialog";
 import { Button } from "@/components/ui/Button";
 
@@ -32,6 +32,20 @@ export function EmailMembersForm({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [result, setResult] = useState<{ sent: number; failed: number } | { error: string } | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  const [testEmail, setTestEmail] = useState("");
+  const [testResult, setTestResult] = useState<{ sent: number; failed: number } | { error: string } | null>(
+    null
+  );
+  const [isTestPending, startTestTransition] = useTransition();
+
+  function sendTest() {
+    setTestResult(null);
+    startTestTransition(async () => {
+      const res = await sendTestEmailAction(testEmail, subject, html);
+      setTestResult(res);
+    });
+  }
 
   const allCount = members.length;
   const noCheckinCount = noCheckinIds.length;
@@ -160,6 +174,39 @@ export function EmailMembersForm({
             Use <code>{"{{name}}"}</code> anywhere you want the recipient&rsquo;s name inserted.
           </span>
         </label>
+      </div>
+
+      <div className="rounded-2xl border border-[var(--color-line)] bg-white p-5">
+        <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-charcoal)]/50">
+          Send Yourself a Test
+        </p>
+        <p className="mt-1 text-xs text-[var(--color-charcoal)]/45">
+          Doesn&rsquo;t touch the member list — just sends the subject/body above to one address,
+          prefixed with [TEST].
+        </p>
+        <div className="mt-2 flex gap-2">
+          <input
+            type="email"
+            value={testEmail}
+            onChange={(e) => setTestEmail(e.target.value)}
+            placeholder="you@example.com"
+            className="flex-1 rounded-xl border border-[var(--color-line)] px-3 py-2 text-sm text-[var(--color-charcoal)] outline-none focus:border-[var(--color-gold)]"
+          />
+          <Button
+            type="button"
+            variant="outline"
+            onClick={sendTest}
+            disabled={!resendConfigured || isTestPending || !testEmail.trim()}
+          >
+            {isTestPending ? "Sending…" : "Send Test"}
+          </Button>
+        </div>
+        {testResult && "error" in testResult && (
+          <p className="mt-2 text-sm text-[var(--color-burgundy)]">{testResult.error}</p>
+        )}
+        {testResult && "sent" in testResult && (
+          <p className="mt-2 text-sm text-[var(--color-charcoal)]/70">Test sent to {testEmail}.</p>
+        )}
       </div>
 
       {result && "error" in result && (
