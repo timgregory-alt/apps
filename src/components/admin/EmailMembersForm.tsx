@@ -1,37 +1,62 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { sendMemberEmailAction, type EmailAudience } from "@/app/admin/email/actions";
 import { CenteredDialog } from "@/components/ui/CenteredDialog";
 import { Button } from "@/components/ui/Button";
 
+interface MemberOption {
+  id: string;
+  name: string | null;
+  email: string;
+}
+
 export function EmailMembersForm({
-  allCount,
-  noCheckinCount,
+  members,
+  noCheckinIds,
   defaultSubject,
   defaultHtml,
   resendConfigured,
 }: {
-  allCount: number;
-  noCheckinCount: number;
+  members: MemberOption[];
+  noCheckinIds: string[];
   defaultSubject: string;
   defaultHtml: string;
   resendConfigured: boolean;
 }) {
+  const noCheckinIdSet = useMemo(() => new Set(noCheckinIds), [noCheckinIds]);
   const [audience, setAudience] = useState<EmailAudience>("no_checkin");
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [subject, setSubject] = useState(defaultSubject);
   const [html, setHtml] = useState(defaultHtml);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [result, setResult] = useState<{ sent: number; failed: number } | { error: string } | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const recipientCount = audience === "all" ? allCount : noCheckinCount;
+  const allCount = members.length;
+  const noCheckinCount = noCheckinIds.length;
+  const recipientCount =
+    audience === "all" ? allCount : audience === "no_checkin" ? noCheckinCount : selectedIds.size;
+
+  function toggleMember(id: string) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
 
   function send() {
     setConfirmOpen(false);
     setResult(null);
     startTransition(async () => {
-      const res = await sendMemberEmailAction(audience, subject, html);
+      const res = await sendMemberEmailAction(
+        audience,
+        subject,
+        html,
+        audience === "custom" ? Array.from(selectedIds) : undefined
+      );
       setResult(res);
     });
   }
@@ -53,7 +78,58 @@ export function EmailMembersForm({
             <input type="radio" checked={audience === "all"} onChange={() => setAudience("all")} />
             All members ({allCount})
           </label>
+          <label className="flex items-center gap-2 text-sm text-[var(--color-charcoal)]">
+            <input type="radio" checked={audience === "custom"} onChange={() => setAudience("custom")} />
+            Pick specific people ({selectedIds.size} selected)
+          </label>
         </div>
+
+        {audience === "custom" && (
+          <div className="mt-3 flex flex-col gap-2 border-t border-[var(--color-line)] pt-3">
+            <div className="flex gap-3 text-xs">
+              <button
+                type="button"
+                onClick={() => setSelectedIds(new Set(members.map((m) => m.id)))}
+                className="font-medium text-[var(--color-burgundy)] hover:underline"
+              >
+                Select all
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedIds(new Set())}
+                className="font-medium text-[var(--color-charcoal)]/55 hover:underline"
+              >
+                Clear
+              </button>
+            </div>
+            <div className="flex max-h-72 flex-col gap-0.5 overflow-y-auto rounded-xl border border-[var(--color-line)] p-2">
+              {members.length === 0 ? (
+                <p className="p-2 text-sm text-[var(--color-charcoal)]/45">No members yet.</p>
+              ) : (
+                members.map((m) => (
+                  <label
+                    key={m.id}
+                    className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-[var(--color-charcoal)] hover:bg-black/[0.03]"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.has(m.id)}
+                      onChange={() => toggleMember(m.id)}
+                    />
+                    <span className="min-w-0 flex-1 truncate">
+                      {m.name || "(no name)"} <span className="text-[var(--color-charcoal)]/45">{m.email}</span>
+                      {noCheckinIdSet.has(m.id) && (
+                        <span className="ml-1.5 text-[0.65rem] uppercase tracking-wide text-[var(--color-burgundy)]/60">
+                          never checked in
+                        </span>
+                      )}
+                    </span>
+                  </label>
+                ))
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="rounded-2xl border border-[var(--color-line)] bg-white p-5">
@@ -109,8 +185,8 @@ export function EmailMembersForm({
             Send this email now?
           </h2>
           <p className="mt-2 max-w-[36ch] text-sm text-[var(--color-charcoal)]/65">
-            This will immediately send to all {recipientCount} people currently matching this
-            audience. This can&rsquo;t be undone.
+            This will immediately send to {recipientCount} {recipientCount === 1 ? "person" : "people"}
+            . This can&rsquo;t be undone.
           </p>
           <div className="mt-6 flex w-full flex-col gap-2.5">
             <Button fullWidth onClick={send}>

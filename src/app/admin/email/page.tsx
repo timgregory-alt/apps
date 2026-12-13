@@ -27,8 +27,10 @@ export default async function AdminEmailPage() {
       )}
 
       <EmailMembersForm
-        allCount={allMembers.filter((m) => !!m.email).length}
-        noCheckinCount={noCheckinMembers.filter((m) => !!m.email).length}
+        members={allMembers
+          .filter((m) => !!m.email)
+          .map((m) => ({ id: m.id, name: m.name, email: m.email! }))}
+        noCheckinIds={noCheckinMembers.filter((m) => !!m.email).map((m) => m.id)}
         defaultSubject={MEMBER_REENGAGEMENT_SUBJECT}
         defaultHtml={MEMBER_REENGAGEMENT_HTML}
         resendConfigured={isResendConfigured}
