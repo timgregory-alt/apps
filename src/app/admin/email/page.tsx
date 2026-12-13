@@ -1,12 +1,18 @@
-import { getAllMembersAdmin, getMembersWithoutCheckinAdmin } from "@/lib/admin";
+import { getAllMembersAdmin, getMembersWithoutCheckinAdmin, getUpcomingEventsForEmailAdmin } from "@/lib/admin";
 import { isResendConfigured } from "@/lib/email";
-import { MEMBER_REENGAGEMENT_SUBJECT, MEMBER_REENGAGEMENT_HTML } from "@/lib/email-templates";
+import {
+  MEMBER_REENGAGEMENT_SUBJECT,
+  MEMBER_REENGAGEMENT_HTML,
+  NEWSLETTER_SUBJECT,
+  buildNewsletterHtml,
+} from "@/lib/email-templates";
 import { EmailMembersForm } from "@/components/admin/EmailMembersForm";
 
 export default async function AdminEmailPage() {
-  const [allMembers, noCheckinMembers] = await Promise.all([
+  const [allMembers, noCheckinMembers, upcomingEvents] = await Promise.all([
     getAllMembersAdmin(),
     getMembersWithoutCheckinAdmin(),
+    getUpcomingEventsForEmailAdmin(),
   ]);
 
   return (
@@ -31,8 +37,18 @@ export default async function AdminEmailPage() {
           .filter((m) => !!m.email)
           .map((m) => ({ id: m.id, name: m.name, email: m.email! }))}
         noCheckinIds={noCheckinMembers.filter((m) => !!m.email).map((m) => m.id)}
-        defaultSubject={MEMBER_REENGAGEMENT_SUBJECT}
-        defaultHtml={MEMBER_REENGAGEMENT_HTML}
+        templates={[
+          {
+            label: "Newsletter (events + referral)",
+            subject: NEWSLETTER_SUBJECT,
+            html: buildNewsletterHtml(upcomingEvents),
+          },
+          {
+            label: "Come back (re-engagement)",
+            subject: MEMBER_REENGAGEMENT_SUBJECT,
+            html: MEMBER_REENGAGEMENT_HTML,
+          },
+        ]}
         resendConfigured={isResendConfigured}
       />
     </div>

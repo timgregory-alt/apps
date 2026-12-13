@@ -1012,3 +1012,59 @@ export async function getMembersWithoutCheckinAdmin(minDaysOld = 7): Promise<Mem
     return [];
   }
 }
+
+export interface UpcomingEventForEmail {
+  title: string;
+  description: string | null;
+  eventDate: string;
+  eventTime: string | null;
+  wineryName: string;
+  wineryCity: string;
+  wineryState: string;
+  winerySlug: string;
+}
+
+/** Upcoming, non-VIP events across every active winery, soonest first — for
+ * pre-filling the admin "Email Members" template with what's actually
+ * coming up, rather than a static list someone has to remember to edit
+ * (and that goes stale the moment it's sent twice). VIP-only events are
+ * left out since this goes to every member, not just subscribers. */
+export async function getUpcomingEventsForEmailAdmin(limit = 6): Promise<UpcomingEventForEmail[]> {
+  if (!isSupabaseConfigured) return [];
+  try {
+    const supabase = await createClient();
+    const todayISO = new Date().toISOString().slice(0, 10);
+    const { data } = await supabase
+      .from("winery_events")
+      .select("title, description, event_date, event_time, vip_only, wineries(name, city, state, slug, active)")
+      .gte("event_date", todayISO)
+      .eq("vip_only", false)
+      .order("event_date", { ascending: true });
+
+    return (data ?? [])
+      .map((e) => {
+        const winery = e.wineries as unknown as {
+          name: string;
+          city: string;
+          state: string;
+          slug: string;
+          active: boolean;
+        } | null;
+        if (!winery || !winery.active) return null;
+        return {
+          title: e.title,
+          description: e.description,
+          eventDate: e.event_date,
+          eventTime: e.event_time,
+          wineryName: winery.name,
+          wineryCity: winery.city,
+          wineryState: winery.state,
+          winerySlug: winery.slug,
+        };
+      })
+      .filter((e): e is UpcomingEventForEmail => !!e)
+      .slice(0, limit);
+  } catch {
+    return [];
+  }
+}

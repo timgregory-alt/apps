@@ -11,24 +11,28 @@ interface MemberOption {
   email: string;
 }
 
+interface EmailTemplate {
+  label: string;
+  subject: string;
+  html: string;
+}
+
 export function EmailMembersForm({
   members,
   noCheckinIds,
-  defaultSubject,
-  defaultHtml,
+  templates,
   resendConfigured,
 }: {
   members: MemberOption[];
   noCheckinIds: string[];
-  defaultSubject: string;
-  defaultHtml: string;
+  templates: EmailTemplate[];
   resendConfigured: boolean;
 }) {
   const noCheckinIdSet = useMemo(() => new Set(noCheckinIds), [noCheckinIds]);
   const [audience, setAudience] = useState<EmailAudience>("no_checkin");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [subject, setSubject] = useState(defaultSubject);
-  const [html, setHtml] = useState(defaultHtml);
+  const [subject, setSubject] = useState(templates[0]?.subject ?? "");
+  const [html, setHtml] = useState(templates[0]?.html ?? "");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [result, setResult] = useState<{ sent: number; failed: number } | { error: string } | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -145,6 +149,34 @@ export function EmailMembersForm({
           </div>
         )}
       </div>
+
+      {templates.length > 1 && (
+        <div className="rounded-2xl border border-[var(--color-line)] bg-white p-5">
+          <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-charcoal)]/50">
+            Load a Template
+          </p>
+          <p className="mt-1 text-xs text-[var(--color-charcoal)]/45">
+            Overwrites the Subject and HTML Body below — loaded fresh from what&rsquo;s actually
+            scheduled right now.
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {templates.map((t) => (
+              <Button
+                key={t.label}
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSubject(t.subject);
+                  setHtml(t.html);
+                }}
+              >
+                {t.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="rounded-2xl border border-[var(--color-line)] bg-white p-5">
         <label className="flex flex-col gap-1.5">
