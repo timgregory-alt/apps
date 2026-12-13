@@ -157,6 +157,7 @@ function eventsSectionHtml(events: UpcomingEventForEmail[]): string {
         <p class="twt-strong" style="margin:2px 0 0; font-family:'Fraunces',Georgia,serif; font-size:17px; color:#24211d;">${e.title}</p>
         <p class="twt-callout-text" style="margin:2px 0 0; font-size:13.5px; color:#3a352e;">${e.wineryName} &middot; ${e.wineryCity}, ${e.wineryState}</p>
         ${e.description ? `<p class="twt-callout-text" style="margin:6px 0 0; font-size:13.5px; line-height:1.5; color:#3a352e;">${e.description}</p>` : ""}
+        <p style="margin:8px 0 0;"><a href="https://winetrailonline.com/winery/${e.winerySlug}" class="twt-link" style="color:#5e1a2e; font-size:13px; font-weight:600; text-decoration:none;">See more about ${e.wineryName} &rarr;</a></p>
       </td></tr>
       <tr><td style="height:10px; line-height:10px; font-size:0;">&nbsp;</td></tr>`;
     })
