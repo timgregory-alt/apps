@@ -1112,3 +1112,52 @@ export async function getUpcomingEventsForEmailAdmin(limit = 6): Promise<Upcomin
     return [];
   }
 }
+
+export interface EmailSendSummary {
+  id: string;
+  subject: string;
+  audience: string;
+  recipientCount: number;
+  openedCount: number;
+  sentAt: string;
+}
+
+/** Recent admin bulk-email sends with an open count per send, for the Email
+ * tab's "Recent Sends" list — scoped to this feature's own tracking pixel
+ * (see /api/email-open/[id]), not Resend's own dashboard metrics. Returns
+ * [] (not an error) if migration 0093 hasn't been run yet, same graceful-
+ * degradation approach as getAllMembersAdmin's signup-attribution fallback. */
+export async function getRecentEmailSendsAdmin(limit = 10): Promise<EmailSendSummary[]> {
+  if (!isSupabaseConfigured) return [];
+  try {
+    const supabase = await createClient();
+    const { data: sends, error } = await supabase
+      .from("email_sends")
+      .select("id, subject, audience, recipient_count, sent_at")
+      .order("sent_at", { ascending: false })
+      .limit(limit);
+    if (error || !sends || sends.length === 0) return [];
+
+    const sendIds = sends.map((s) => s.id);
+    const { data: recipients } = await supabase
+      .from("email_send_recipients")
+      .select("send_id, opened_at")
+      .in("send_id", sendIds);
+
+    const openedBySend = new Map<string, number>();
+    (recipients ?? []).forEach((r) => {
+      if (r.opened_at) openedBySend.set(r.send_id, (openedBySend.get(r.send_id) ?? 0) + 1);
+    });
+
+    return sends.map((s) => ({
+      id: s.id,
+      subject: s.subject,
+      audience: s.audience,
+      recipientCount: s.recipient_count,
+      openedCount: openedBySend.get(s.id) ?? 0,
+      sentAt: s.sent_at,
+    }));
+  } catch {
+    return [];
+  }
+}

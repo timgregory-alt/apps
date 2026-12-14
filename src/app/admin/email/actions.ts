@@ -1,7 +1,9 @@
 "use server";
 
+import { randomUUID } from "crypto";
 import { isCurrentUserAdmin, getAllMembersAdmin, getMembersWithoutCheckinAdmin } from "@/lib/admin";
 import { isResendConfigured, sendBulkEmail } from "@/lib/email";
+import { createClient } from "@/lib/supabase/server";
 
 export type EmailAudience = "all" | "no_checkin" | "custom";
 
@@ -30,8 +32,25 @@ export async function sendMemberEmailAction(
   } else {
     members = audience === "all" ? await getAllMembersAdmin() : await getMembersWithoutCheckinAdmin();
   }
-  const recipients = members.filter((m) => !!m.email).map((m) => ({ email: m.email!, name: m.name }));
-  if (recipients.length === 0) return { error: "No members match that audience." };
+  const withEmail = members.filter((m) => !!m.email);
+  if (withEmail.length === 0) return { error: "No members match that audience." };
+
+  // Pre-generate each recipient's tracking-pixel id client-side (rather than
+  // trusting insert-then-read-back ordering) so sendBulkEmail can embed it
+  // directly, and record the send itself for the Email tab's open-rate list.
+  const recipients = withEmail.map((m) => ({ email: m.email!, name: m.name, trackingId: randomUUID() }));
+
+  const supabase = await createClient();
+  const { data: sendRow, error: sendError } = await supabase
+    .from("email_sends")
+    .insert({ subject, audience, recipient_count: recipients.length })
+    .select("id")
+    .single();
+  if (!sendError && sendRow) {
+    await supabase.from("email_send_recipients").insert(
+      recipients.map((r) => ({ id: r.trackingId, send_id: sendRow.id, email: r.email }))
+    );
+  }
 
   const result = await sendBulkEmail({ recipients, subject, html });
   if (result.sent === 0) return { error: result.errors[0] ?? "Send failed for an unknown reason." };

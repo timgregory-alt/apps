@@ -9,6 +9,13 @@ export interface EmailRecipient {
   /** Used to fill {{name}} in the template — falls back to "there" when a
    * member never gave a name. */
   name: string | null;
+  /** When set, a 1x1 tracking-pixel image pointing at
+   * /api/email-open/<trackingId> is appended to this recipient's own copy
+   * of the email — lets the admin Email tab show an open count per send,
+   * scoped to just this feature (not Resend's domain-wide tracking, which
+   * would also tag Supabase's password-reset emails). Omit for test sends,
+   * where open tracking isn't worth the bookkeeping. */
+  trackingId?: string;
 }
 
 export interface SendBulkEmailResult {
@@ -42,12 +49,16 @@ export async function sendBulkEmail({
 
   for (let i = 0; i < recipients.length; i += BATCH_SIZE) {
     const chunk = recipients.slice(i, i + BATCH_SIZE);
-    const payload = chunk.map((r) => ({
-      from,
-      to: r.email,
-      subject,
-      html: html.replaceAll("{{name}}", r.name?.trim() || "there"),
-    }));
+    const payload = chunk.map((r) => {
+      let personalized = html.replaceAll("{{name}}", r.name?.trim() || "there");
+      if (r.trackingId) {
+        const pixel = `<img src="https://winetrailonline.com/api/email-open/${r.trackingId}" width="1" height="1" alt="" style="display:none;border:0;" />`;
+        personalized = personalized.includes("</body>")
+          ? personalized.replace("</body>", `${pixel}</body>`)
+          : `${personalized}${pixel}`;
+      }
+      return { from, to: r.email, subject, html: personalized };
+    });
 
     try {
       const { data, error } = await resend.batch.send(payload);
