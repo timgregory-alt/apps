@@ -431,7 +431,7 @@ create policy "Users issue their own redemptions" on public.reward_redemptions
 
 -- Seed the current reward ladder if it isn't there yet.
 insert into public.reward_tiers (label, points_required, discount_percent, subscriber_discount_percent, choice_options, birthday_only, sort_order, active)
-select 'First Pour', 150, 10, 15, null, false, 1, true
+select 'First Pour', 250, 10, 15, null, false, 1, true
 where not exists (select 1 from public.reward_tiers where label = 'First Pour');
 
 insert into public.reward_tiers (label, points_required, discount_percent, subscriber_discount_percent, choice_options, birthday_only, sort_order, active)

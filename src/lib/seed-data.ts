@@ -1039,7 +1039,7 @@ export const SEED_REWARD_TIERS: RewardTier[] = [
   {
     id: "reward-tier-first-pour",
     label: "First Pour",
-    points_required: 150,
+    points_required: 250,
     discount_percent: 10,
     subscriber_discount_percent: 15,
     choice_options: null,
