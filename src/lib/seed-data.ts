@@ -1078,7 +1078,7 @@ export const SEED_REWARD_TIERS: RewardTier[] = [
     points_required: 1250,
     discount_percent: 35,
     subscriber_discount_percent: null,
-    choice_options: ["35% off food & merch", "A complimentary tasting for two"],
+    choice_options: ["35% off food & merch", "A complimentary tasting"],
     birthday_only: false,
     sort_order: 4,
     active: true,

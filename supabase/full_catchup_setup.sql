@@ -445,7 +445,7 @@ where not exists (select 1 from public.reward_tiers where label = 'Estate Inside
 insert into public.reward_tiers (label, points_required, discount_percent, subscriber_discount_percent, choice_options, birthday_only, sort_order, active)
 select
   'Sommelier''s Choice', 1250, 35, null,
-  '["35% off food & merch", "A complimentary tasting for two"]'::jsonb,
+  '["35% off food & merch", "A complimentary tasting"]'::jsonb,
   false, 4, true
 where not exists (select 1 from public.reward_tiers where label = 'Sommelier''s Choice');
 

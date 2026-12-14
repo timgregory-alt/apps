@@ -220,7 +220,7 @@ export function RewardTiersAdmin({ tiers }: { tiers: RewardTier[] }) {
                 value={row.choiceOptionsText}
                 onChange={(e) => updateRow(row.id, { choiceOptionsText: e.target.value })}
                 rows={2}
-                placeholder={"e.g. 20% off food & merch\nA complimentary tasting for two"}
+                placeholder={"e.g. 20% off food & merch\nA complimentary tasting"}
                 className={`${inputClass} resize-y`}
               />
             </label>
@@ -329,7 +329,7 @@ export function RewardTiersAdmin({ tiers }: { tiers: RewardTier[] }) {
             value={newTier.choiceOptionsText}
             onChange={(e) => setNewTier((p) => ({ ...p, choiceOptionsText: e.target.value }))}
             rows={2}
-            placeholder={"e.g. 20% off food & merch\nA complimentary tasting for two"}
+            placeholder={"e.g. 20% off food & merch\nA complimentary tasting"}
             className={`${inputClass} resize-y`}
           />
         </label>
