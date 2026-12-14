@@ -981,9 +981,10 @@ export interface MemberRow {
  * having access. */
 export async function getAllMembersAdmin(): Promise<MemberRow[]> {
   if (!isSupabaseConfigured) return [];
+  const supabase = await createClient();
+
   try {
-    const supabase = await createClient();
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("profiles")
       .select(
         "id, name, email, zip_code, is_subscriber, subscription_status, agreed_to_terms_at, created_at, signup_source, signup_winery:wineries!signup_winery_id(name)"
@@ -991,6 +992,7 @@ export async function getAllMembersAdmin(): Promise<MemberRow[]> {
       .eq("is_staff_account", false)
       .eq("is_admin", false)
       .order("created_at", { ascending: true });
+    if (error) throw error;
 
     return (data ?? []).map((row) => {
       const winery = row.signup_winery as unknown as { name: string } | null;
@@ -1008,7 +1010,24 @@ export async function getAllMembersAdmin(): Promise<MemberRow[]> {
       };
     });
   } catch {
-    return [];
+    // Falls back to the pre-signup-attribution shape — keeps the Members
+    // page working even if migration 0092 (signup_source/signup_winery_id)
+    // hasn't been run yet, instead of the whole list silently going blank.
+    try {
+      const { data } = await supabase
+        .from("profiles")
+        .select("id, name, email, zip_code, is_subscriber, subscription_status, agreed_to_terms_at, created_at")
+        .eq("is_staff_account", false)
+        .eq("is_admin", false)
+        .order("created_at", { ascending: true });
+      return ((data as MemberRow[] | null) ?? []).map((row) => ({
+        ...row,
+        signup_source: null,
+        signupWineryName: null,
+      }));
+    } catch {
+      return [];
+    }
   }
 }
 
