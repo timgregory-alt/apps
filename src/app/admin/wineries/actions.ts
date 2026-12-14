@@ -215,6 +215,29 @@ export async function setWineSoldOutAction(
   if (winery) revalidatePath(`/winery/${winery.slug}`);
 }
 
+/** Manual override for a winery's Winery Analytics access — same idea as
+ * the admin Members page's Subscriber toggle for guests: lets Tim comp a
+ * winery or test the paid dashboard without going through Stripe. A real
+ * subscription still flips this via the Stripe webhook independently, so
+ * toggling it off here doesn't cancel any actual billing. */
+export async function setWineryAnalyticsSubscribedAction(
+  wineryId: string,
+  subscribed: boolean
+): Promise<WineryActionResult> {
+  if (!(await isCurrentUserAdmin())) return { error: "Not authorized" };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("wineries")
+    .update({ analytics_subscribed: subscribed })
+    .eq("id", wineryId);
+  if (error) return { error: error.message };
+
+  revalidatePath(`/admin/wineries/${wineryId}`);
+  revalidatePath("/portal");
+  revalidatePath("/portal/guests");
+}
+
 export async function syncWineryNowAction(wineryId: string): Promise<SyncResult> {
   if (!(await isCurrentUserAdmin())) {
     return { wineryId, wineryName: "", added: 0, status: "error", detail: "Not authorized" };

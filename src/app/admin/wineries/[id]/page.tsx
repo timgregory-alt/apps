@@ -8,6 +8,7 @@ import { WineSyncPanel } from "@/components/admin/WineSyncPanel";
 import { EventSyncPanel } from "@/components/admin/EventSyncPanel";
 import { WineSoldOutList } from "@/components/admin/WineSoldOutList";
 import { PortalAccessPanel } from "@/components/admin/PortalAccessPanel";
+import { WineryAnalyticsToggle } from "@/components/admin/WineryAnalyticsToggle";
 import { QrCode } from "@/components/ui/QrCode";
 import { updateWineryAction } from "@/app/admin/wineries/actions";
 
@@ -68,6 +69,10 @@ export default async function EditWineryPage({
 
         <div className="mt-6">
           <PortalAccessPanel wineryId={winery.id} staff={staff} />
+        </div>
+
+        <div className="mt-6">
+          <WineryAnalyticsToggle wineryId={winery.id} initialSubscribed={winery.analytics_subscribed} />
         </div>
       </div>
 
