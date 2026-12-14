@@ -16,6 +16,11 @@ export interface EmailRecipient {
    * would also tag Supabase's password-reset emails). Omit for test sends,
    * where open tracking isn't worth the bookkeeping. */
   trackingId?: string;
+  /** The member's profile id, used to fill {{unsubscribe_url}} with a link
+   * that's specific to them (/unsubscribe/<id>). Omit for test sends —
+   * those get a generic link instead, since there's no real member record
+   * to unsubscribe. */
+  id?: string;
 }
 
 export interface SendBulkEmailResult {
@@ -50,7 +55,12 @@ export async function sendBulkEmail({
   for (let i = 0; i < recipients.length; i += BATCH_SIZE) {
     const chunk = recipients.slice(i, i + BATCH_SIZE);
     const payload = chunk.map((r) => {
-      let personalized = html.replaceAll("{{name}}", r.name?.trim() || "there");
+      let personalized = html
+        .replaceAll("{{name}}", r.name?.trim() || "there")
+        .replaceAll(
+          "{{unsubscribe_url}}",
+          r.id ? `https://winetrailonline.com/unsubscribe/${r.id}` : "https://winetrailonline.com"
+        );
       if (r.trackingId) {
         const pixel = `<img src="https://winetrailonline.com/api/email-open/${r.trackingId}" width="1" height="1" alt="" style="display:none;border:0;" />`;
         personalized = personalized.includes("</body>")

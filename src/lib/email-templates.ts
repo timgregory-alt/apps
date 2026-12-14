@@ -1,11 +1,12 @@
 import type { UpcomingEventForEmail } from "@/lib/admin";
 
 /** Branded HTML email templates for the admin "Email Members" feature.
- * Each template's html uses {{name}} as the per-recipient substitution
- * token (see sendBulkEmail in email.ts). Dark-mode-safe: declares
- * color-scheme light-only and repeats every color under a
- * prefers-color-scheme:dark override, since Apple Mail/other clients
- * otherwise auto-recolor emails that don't opt out explicitly. */
+ * Each template's html uses {{name}} and {{unsubscribe_url}} as
+ * per-recipient substitution tokens (see sendBulkEmail in email.ts).
+ * Dark-mode-safe: declares color-scheme light-only and repeats every
+ * color under a prefers-color-scheme:dark override, since Apple Mail/
+ * other clients otherwise auto-recolor emails that don't opt out
+ * explicitly. */
 
 const EMAIL_HEAD = `<head>
 <meta charset="utf-8">
@@ -55,6 +56,9 @@ const EMAIL_HEADER = `<tr><td bgcolor="#5e1a2e" class="twt-header-bg" style="bac
 
 const EMAIL_FOOTER = `<tr><td bgcolor="#faf6ee" class="twt-footer-bg" style="background:#faf6ee; padding:18px 40px; text-align:center; border-top:1px solid #e5ded0;">
     <p class="twt-footer-text" style="margin:0; font-size:12px; color:#9a948a;">Tennessee Wine Trails &middot; winetrailonline.com</p>
+    <p class="twt-footer-text" style="margin:6px 0 0; font-size:11px; color:#9a948a;">
+      <a href="{{unsubscribe_url}}" style="color:#9a948a; text-decoration:underline;">Unsubscribe from these emails</a>
+    </p>
   </td></tr>`;
 
 function wrapEmail(bodyRows: string): string {

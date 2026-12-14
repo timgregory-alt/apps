@@ -32,13 +32,21 @@ export async function sendMemberEmailAction(
   } else {
     members = audience === "all" ? await getAllMembersAdmin() : await getMembersWithoutCheckinAdmin();
   }
-  const withEmail = members.filter((m) => !!m.email);
+  // Respects an unsubscribe even for an explicit "custom" pick — the
+  // opt-out signal outranks an admin's selection, which was made from a
+  // list that may be stale by the time the send actually goes out.
+  const withEmail = members.filter((m) => !!m.email && !m.email_unsubscribed_at);
   if (withEmail.length === 0) return { error: "No members match that audience." };
 
   // Pre-generate each recipient's tracking-pixel id client-side (rather than
   // trusting insert-then-read-back ordering) so sendBulkEmail can embed it
   // directly, and record the send itself for the Email tab's open-rate list.
-  const recipients = withEmail.map((m) => ({ email: m.email!, name: m.name, trackingId: randomUUID() }));
+  const recipients = withEmail.map((m) => ({
+    id: m.id,
+    email: m.email!,
+    name: m.name,
+    trackingId: randomUUID(),
+  }));
 
   const supabase = await createClient();
   const { data: sendRow, error: sendError } = await supabase

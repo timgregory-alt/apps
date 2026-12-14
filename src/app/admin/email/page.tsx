@@ -47,9 +47,11 @@ export default async function AdminEmailPage() {
 
       <EmailMembersForm
         members={allMembers
-          .filter((m) => !!m.email)
+          .filter((m) => !!m.email && !m.email_unsubscribed_at)
           .map((m) => ({ id: m.id, name: m.name, email: m.email! }))}
-        noCheckinIds={noCheckinMembers.filter((m) => !!m.email).map((m) => m.id)}
+        noCheckinIds={noCheckinMembers
+          .filter((m) => !!m.email && !m.email_unsubscribed_at)
+          .map((m) => m.id)}
         templates={[
           {
             label: "Newsletter (events + referral)",

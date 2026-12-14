@@ -970,6 +970,11 @@ export interface MemberRow {
   /** The winery whose QR code led to this signup, if any — distinct from
    * profiles.winery_id, which is a staff account's assigned winery. */
   signupWineryName: string | null;
+  /** Set once a member clicks "Unsubscribe" in a bulk email's footer — null
+   * for the many members who've never sent that signal either way. Checked
+   * by sendMemberEmailAction regardless of which audience put them there,
+   * including an explicit "custom" pick. */
+  email_unsubscribed_at: string | null;
 }
 
 /** All signed-up guest members, oldest first — used for the admin CSV
@@ -987,7 +992,7 @@ export async function getAllMembersAdmin(): Promise<MemberRow[]> {
     const { data, error } = await supabase
       .from("profiles")
       .select(
-        "id, name, email, zip_code, is_subscriber, subscription_status, agreed_to_terms_at, created_at, signup_source, signup_winery:wineries!signup_winery_id(name)"
+        "id, name, email, zip_code, is_subscriber, subscription_status, agreed_to_terms_at, created_at, signup_source, email_unsubscribed_at, signup_winery:wineries!signup_winery_id(name)"
       )
       .eq("is_staff_account", false)
       .eq("is_admin", false)
@@ -1007,11 +1012,12 @@ export async function getAllMembersAdmin(): Promise<MemberRow[]> {
         created_at: row.created_at,
         signup_source: row.signup_source,
         signupWineryName: winery?.name ?? null,
+        email_unsubscribed_at: row.email_unsubscribed_at,
       };
     });
   } catch {
-    // Falls back to the pre-signup-attribution shape — keeps the Members
-    // page working even if migration 0092 (signup_source/signup_winery_id)
+    // Falls back to the pre-signup-attribution/pre-unsubscribe shape —
+    // keeps the Members page working even if migration 0092 or 0094
     // hasn't been run yet, instead of the whole list silently going blank.
     try {
       const { data } = await supabase
@@ -1024,6 +1030,7 @@ export async function getAllMembersAdmin(): Promise<MemberRow[]> {
         ...row,
         signup_source: null,
         signupWineryName: null,
+        email_unsubscribed_at: null,
       }));
     } catch {
       return [];
@@ -1043,7 +1050,9 @@ export async function getMembersWithoutCheckinAdmin(minDaysOld = 7): Promise<Mem
     const [{ data: members }, { data: checkins }] = await Promise.all([
       supabase
         .from("profiles")
-        .select("id, name, email, zip_code, is_subscriber, subscription_status, agreed_to_terms_at, created_at")
+        .select(
+          "id, name, email, zip_code, is_subscriber, subscription_status, agreed_to_terms_at, created_at, email_unsubscribed_at"
+        )
         .eq("is_staff_account", false)
         .eq("is_admin", false)
         .lte("created_at", cutoff)

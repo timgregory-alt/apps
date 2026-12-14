@@ -1155,6 +1155,15 @@ create policy "Admins manage email send recipients" on public.email_send_recipie
   for all using (public.is_admin()) with check (public.is_admin());
 
 -- ===========================================================================
--- 33. One-time: make your own account an admin (edit the email first!)
+-- 33. Email unsubscribe
+-- ===========================================================================
+-- Lets a member opt out of admin bulk emails via the unsubscribe link in
+-- every send's footer. Independent of Supabase Auth's own email settings —
+-- only ever gates sendMemberEmailAction.
+
+alter table public.profiles add column if not exists email_unsubscribed_at timestamptz;
+
+-- ===========================================================================
+-- 34. One-time: make your own account an admin (edit the email first!)
 -- ===========================================================================
 -- update public.profiles set is_admin = true where email = 'you@example.com';
