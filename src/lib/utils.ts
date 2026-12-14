@@ -57,3 +57,38 @@ export function isRecentlyAdded(iso: string): boolean {
   const ageMs = Date.now() - new Date(iso).getTime();
   return ageMs >= 0 && ageMs < NEW_WINE_WINDOW_DAYS * 24 * 60 * 60 * 1000;
 }
+
+/** Carries the current page's `?src=` tag (e.g. "qr") into a `redirectTo`
+ * path being built for /login — otherwise a signed-out guest who scanned a
+ * QR code loses that context the moment they're sent to sign in, and it
+ * never makes it to signup attribution. No-op when there's no `src` tag.
+ * Reads window.location directly (rather than the useSearchParams hook) so
+ * callers can use it from an event handler without needing a Suspense
+ * boundary just for this. */
+export function withCurrentSrc(path: string): string {
+  if (typeof window === "undefined") return path;
+  const src = new URLSearchParams(window.location.search).get("src");
+  if (!src) return path;
+  const sep = path.includes("?") ? "&" : "?";
+  return `${path}${sep}src=${encodeURIComponent(src)}`;
+}
+
+/** Pulls a signup-attribution signal back out of a `redirectTo` path once
+ * it reaches the signup form — the `?src=` tag, and the winery slug if the
+ * path was a winery page (`/winery/<slug>...`). Either can be null. */
+export function parseSignupAttribution(redirectTo: string): {
+  source: string | null;
+  winerySlug: string | null;
+} {
+  let source: string | null = null;
+  let winerySlug: string | null = null;
+  try {
+    const url = new URL(redirectTo, "http://placeholder.local");
+    source = url.searchParams.get("src");
+    const match = url.pathname.match(/^\/winery\/([^/]+)/);
+    winerySlug = match ? match[1] : null;
+  } catch {
+    // Malformed redirectTo — treat as no attribution rather than throwing.
+  }
+  return { source, winerySlug };
+}

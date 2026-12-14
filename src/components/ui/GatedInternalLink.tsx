@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { logGatedActionAttemptAction } from "@/app/actions/analytics";
+import { withCurrentSrc } from "@/lib/utils";
 
 /** An internal link to a page that itself requires an account (My Trails,
  * Profile) — visible to everyone, but a signed-out click skips the detour
@@ -29,7 +30,7 @@ export function GatedInternalLink({
     if (isLoggedIn) return;
     e.preventDefault();
     void logGatedActionAttemptAction(action, null);
-    router.push(`/login?redirectTo=${encodeURIComponent(redirectTo)}`);
+    router.push(`/login?redirectTo=${encodeURIComponent(withCurrentSrc(redirectTo))}`);
   }
 
   return (

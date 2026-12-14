@@ -11,7 +11,7 @@ import { AddWineCard } from "@/components/tasting/AddWineCard";
 import { Button } from "@/components/ui/Button";
 import { CenteredDialog } from "@/components/ui/CenteredDialog";
 import { STYLE_BADGE } from "@/lib/recommendations";
-import { cn } from "@/lib/utils";
+import { cn, withCurrentSrc } from "@/lib/utils";
 import { notifyPointsChanged } from "@/lib/pointsEvents";
 import type { CustomWineTasting, WineStyle, WineWithTasting } from "@/lib/types";
 
@@ -91,7 +91,7 @@ export function WineTastingList({
 
   function requireLogin(action: string) {
     void logGatedActionAttemptAction(action, wineryId);
-    router.push(`/login?redirectTo=${encodeURIComponent(redirectTo)}`);
+    router.push(`/login?redirectTo=${encodeURIComponent(withCurrentSrc(redirectTo))}`);
   }
 
   /** Signed-in guests can always flip a card. Signed-out guests get one

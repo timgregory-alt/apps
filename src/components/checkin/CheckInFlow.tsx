@@ -12,7 +12,7 @@ import { ShareSheet } from "@/components/share/ShareSheet";
 import { WineClubModal } from "@/components/wineclub/WineClubModal";
 import { recommendNextStop } from "@/lib/trail";
 import { metersToFeet, metersToMiles } from "@/lib/geo";
-import { formatCheckinDate } from "@/lib/utils";
+import { formatCheckinDate, withCurrentSrc } from "@/lib/utils";
 import { notifyPointsChanged } from "@/lib/pointsEvents";
 import type { Winery, WineryWithStatus } from "@/lib/types";
 
@@ -58,7 +58,7 @@ export function CheckInFlow({
   async function handleCheckIn() {
     if (!isLoggedIn) {
       void logGatedActionAttemptAction("checkin", winery.id);
-      router.push(`/login?redirectTo=/winery/${winery.slug}`);
+      router.push(`/login?redirectTo=${encodeURIComponent(withCurrentSrc(`/winery/${winery.slug}`))}`);
       return;
     }
     setBlockedMessage(null);

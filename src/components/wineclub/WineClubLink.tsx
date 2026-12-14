@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { buttonVariants } from "@/components/ui/Button";
 import { logGatedActionAttemptAction } from "@/app/actions/analytics";
-import { cn } from "@/lib/utils";
+import { cn, withCurrentSrc } from "@/lib/utils";
 
 export function WineClubLink({
   wineryId,
@@ -33,7 +33,7 @@ export function WineClubLink({
     if (!isLoggedIn && redirectTo) {
       e.preventDefault();
       void logGatedActionAttemptAction("explore_wine_club", wineryId);
-      router.push(`/login?redirectTo=${encodeURIComponent(redirectTo)}`);
+      router.push(`/login?redirectTo=${encodeURIComponent(withCurrentSrc(redirectTo))}`);
       return;
     }
     fetch("/api/wine-club-click", {

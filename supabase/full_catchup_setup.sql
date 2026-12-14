@@ -286,6 +286,10 @@ create policy "Admins update bug report status" on public.bug_reports
 -- 4. Functions and triggers (final versions)
 -- ===========================================================================
 
+alter table public.profiles add column if not exists signup_source text;
+alter table public.profiles add column if not exists signup_winery_id uuid references public.wineries (id) on delete set null;
+create index if not exists profiles_signup_winery_idx on public.profiles (signup_winery_id);
+
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -294,6 +298,7 @@ as $$
 declare
   ref_id uuid;
   target_winery_id uuid;
+  signup_winery uuid;
 begin
   begin
     ref_id := nullif(new.raw_user_meta_data ->> 'referred_by', '')::uuid;
@@ -314,8 +319,18 @@ begin
     target_winery_id := null;
   end if;
 
+  begin
+    signup_winery := nullif(new.raw_user_meta_data ->> 'signup_winery_id', '')::uuid;
+  exception when others then
+    signup_winery := null;
+  end;
+  if signup_winery is not null and not exists (select 1 from public.wineries where id = signup_winery) then
+    signup_winery := null;
+  end if;
+
   insert into public.profiles (
-    id, email, name, birth_date, zip_code, trail_start_date, referred_by, agreed_to_terms_at, winery_id
+    id, email, name, birth_date, zip_code, trail_start_date, referred_by, agreed_to_terms_at, winery_id,
+    signup_source, signup_winery_id
   )
   values (
     new.id,
@@ -326,7 +341,9 @@ begin
     now(),
     ref_id,
     case when (new.raw_user_meta_data ->> 'terms_accepted') = 'true' then now() else null end,
-    target_winery_id
+    target_winery_id,
+    nullif(new.raw_user_meta_data ->> 'signup_source', ''),
+    signup_winery
   )
   on conflict (id) do update set winery_id = excluded.winery_id where public.profiles.winery_id is null;
   return new;

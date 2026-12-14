@@ -66,7 +66,10 @@ export function LoginForm() {
       footer={
         <>
           New here?{" "}
-          <Link href="/signup" className="font-medium text-[var(--color-burgundy)] hover:underline">
+          <Link
+            href={`/signup?redirectTo=${encodeURIComponent(redirectTo)}`}
+            className="font-medium text-[var(--color-burgundy)] hover:underline"
+          >
             Create an account
           </Link>
         </>

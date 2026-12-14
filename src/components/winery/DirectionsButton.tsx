@@ -5,6 +5,7 @@ import { Navigation } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { openDirections } from "@/lib/directions";
 import { logGatedActionAttemptAction } from "@/app/actions/analytics";
+import { withCurrentSrc } from "@/lib/utils";
 
 export function DirectionsButton({
   lat,
@@ -36,7 +37,7 @@ export function DirectionsButton({
   function handleClick() {
     if (!isLoggedIn && wineryId && redirectTo) {
       void logGatedActionAttemptAction("get_directions", wineryId);
-      router.push(`/login?redirectTo=${encodeURIComponent(redirectTo)}`);
+      router.push(`/login?redirectTo=${encodeURIComponent(withCurrentSrc(redirectTo))}`);
       return;
     }
     openDirections(lat, lon, label);

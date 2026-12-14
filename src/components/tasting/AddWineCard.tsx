@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Plus, ThumbsUp, ThumbsDown, X, Lock } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { STYLE_BADGE } from "@/lib/recommendations";
-import { cn } from "@/lib/utils";
+import { cn, withCurrentSrc } from "@/lib/utils";
 import type { WineStyle } from "@/lib/types";
 
 const STYLES: WineStyle[] = ["red", "white", "rose", "sweet", "sparkling", "mead"];
@@ -42,7 +42,7 @@ export function AddWineCard({
 
   function startAdding() {
     if (!isLoggedIn) {
-      router.push(`/login?redirectTo=${encodeURIComponent(redirectTo)}`);
+      router.push(`/login?redirectTo=${encodeURIComponent(withCurrentSrc(redirectTo))}`);
       return;
     }
     if (locked) {

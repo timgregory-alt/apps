@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CenteredDialog } from "@/components/ui/CenteredDialog";
+import { withCurrentSrc } from "@/lib/utils";
 
 const DISMISSED_KEY = "signup_prompt_seen";
 const DELAY_MS = 30_000;
@@ -51,7 +52,7 @@ export function SignupPromptPopup() {
 
         <div className="mt-6 flex w-full flex-col gap-2.5">
           <Link
-            href="/signup"
+            href={`/signup?redirectTo=${encodeURIComponent(withCurrentSrc("/"))}`}
             className="flex h-11 w-full items-center justify-center rounded-full bg-[var(--color-burgundy)] text-sm font-medium text-white"
           >
             Create Free Account

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { logGatedActionAttemptAction } from "@/app/actions/analytics";
+import { withCurrentSrc } from "@/lib/utils";
 
 /** An outbound link (Instagram, website, wine club, etc.) that's visible to
  * everyone — so a signed-out guest can see it's there — but only actually
@@ -32,7 +33,7 @@ export function GatedExternalLink({
     if (isLoggedIn) return;
     e.preventDefault();
     void logGatedActionAttemptAction(action, wineryId);
-    router.push(`/login?redirectTo=${encodeURIComponent(redirectTo)}`);
+    router.push(`/login?redirectTo=${encodeURIComponent(withCurrentSrc(redirectTo))}`);
   }
 
   return (

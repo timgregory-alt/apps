@@ -8,7 +8,7 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { AuthField } from "@/components/auth/AuthShell";
 import { Button } from "@/components/ui/Button";
 import { DateOfBirthInput } from "@/components/ui/DateOfBirthInput";
-import { calculateAge } from "@/lib/utils";
+import { calculateAge, parseSignupAttribution } from "@/lib/utils";
 
 const MIN_AGE = 21;
 
@@ -253,6 +253,17 @@ function SignupFields({
     try {
       const supabase = createClient();
       const redirectTo = typeof window !== "undefined" ? window.location.pathname : "/";
+
+      const { source: signupSource, winerySlug } =
+        typeof window !== "undefined"
+          ? parseSignupAttribution(window.location.pathname + window.location.search)
+          : { source: null, winerySlug: null };
+      let signupWineryId: string | undefined;
+      if (winerySlug) {
+        const { data: winery } = await supabase.from("wineries").select("id").eq("slug", winerySlug).maybeSingle();
+        signupWineryId = winery?.id;
+      }
+
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -263,6 +274,8 @@ function SignupFields({
             zip_code: zipCode.trim(),
             referred_by: referredBy || undefined,
             terms_accepted: "true",
+            signup_source: signupSource || undefined,
+            signup_winery_id: signupWineryId,
           },
           emailRedirectTo: `${window.location.origin}/auth/callback?redirectTo=${encodeURIComponent(redirectTo)}`,
         },

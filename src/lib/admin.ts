@@ -962,6 +962,14 @@ export interface MemberRow {
   subscription_status: string | null;
   agreed_to_terms_at: string | null;
   created_at: string;
+  /** "qr" for the general app QR code, null for ordinary/organic signup —
+   * mirrors the same convention as home_page_views.source. Independent of
+   * signupWineryName, which is set only when the QR was a specific
+   * winery's (not the general app QR). */
+  signup_source: string | null;
+  /** The winery whose QR code led to this signup, if any — distinct from
+   * profiles.winery_id, which is a staff account's assigned winery. */
+  signupWineryName: string | null;
 }
 
 /** All signed-up guest members, oldest first — used for the admin CSV
@@ -977,11 +985,28 @@ export async function getAllMembersAdmin(): Promise<MemberRow[]> {
     const supabase = await createClient();
     const { data } = await supabase
       .from("profiles")
-      .select("id, name, email, zip_code, is_subscriber, subscription_status, agreed_to_terms_at, created_at")
+      .select(
+        "id, name, email, zip_code, is_subscriber, subscription_status, agreed_to_terms_at, created_at, signup_source, signup_winery:wineries!signup_winery_id(name)"
+      )
       .eq("is_staff_account", false)
       .eq("is_admin", false)
       .order("created_at", { ascending: true });
-    return (data as MemberRow[]) ?? [];
+
+    return (data ?? []).map((row) => {
+      const winery = row.signup_winery as unknown as { name: string } | null;
+      return {
+        id: row.id,
+        name: row.name,
+        email: row.email,
+        zip_code: row.zip_code,
+        is_subscriber: row.is_subscriber,
+        subscription_status: row.subscription_status,
+        agreed_to_terms_at: row.agreed_to_terms_at,
+        created_at: row.created_at,
+        signup_source: row.signup_source,
+        signupWineryName: winery?.name ?? null,
+      };
+    });
   } catch {
     return [];
   }
