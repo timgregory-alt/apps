@@ -58,8 +58,13 @@ export default async function FoundersTrailPage() {
 
         <div className="px-6">
           <p className="text-sm leading-relaxed text-[var(--color-charcoal)]/70">
-            {trail?.description ?? "A self-guided Tennessee wine trail through Middle Tennessee."}
-            {" "}Check in at each stop below, earn points, and redeem rewards along the way — free to join.
+            The Founders Wine Trail is a Tennessee wine trail with three stops in southern Middle
+            Tennessee: Chapel Hill, Pulaski and Fayetteville. Start at Woodfeather Farm, a working
+            family farm turned vineyard that pours estate wines. In Pulaski, Big Creek Winery has
+            made more than 30 grape and fruit wines since 2016 and hosts regular live music. Finish
+            at Big Creek Winery East, its second tasting room in the heart of Fayetteville. Check in
+            at each stop to collect your stamps. Hours vary by winery, and Friday through Sunday is
+            the best time to find all three open.
           </p>
         </div>
 

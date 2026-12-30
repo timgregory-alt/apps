@@ -39,7 +39,7 @@ export function TrailPicker({
           );
         }
 
-        const href = basePath === "/" ? (t.slug === DEFAULT_TRAIL_SLUG ? "/" : `/trails/${t.slug}`) : `${basePath}?trail=${t.slug}`;
+        const href = basePath === "/" ? (t.slug === DEFAULT_TRAIL_SLUG ? "/trails/founders" : `/trails/${t.slug}`) : `${basePath}?trail=${t.slug}`;
 
         return (
           <Link
