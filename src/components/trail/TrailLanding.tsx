@@ -112,7 +112,15 @@ export async function TrailLanding({
         </header>
 
       <div className="px-6">
-        <Card className="texture-grain relative overflow-hidden bg-[var(--color-burgundy)] px-6 py-6 text-[var(--color-ivory)]">
+        <TrailHeroCard
+          href={
+            hasWineries
+              ? selectedSlug === DEFAULT_TRAIL_SLUG
+                ? "/trails/founders"
+                : `/trails/${selectedSlug}`
+              : null
+          }
+        >
           <TrailCoverFrame />
           <p className="relative text-[0.68rem] font-medium uppercase tracking-[0.24em] text-[var(--color-gold-pale)]">
             {hasWineries
@@ -128,7 +136,7 @@ export async function TrailLanding({
           <p className="relative mt-4 text-sm font-medium text-[var(--color-gold-pale)]">
             {hasWineries ? `${visited} of ${wineries.length} visited` : "Wineries coming soon"}
           </p>
-        </Card>
+        </TrailHeroCard>
       </div>
 
       <div className="px-6">
@@ -213,5 +221,17 @@ export async function TrailLanding({
 
       {!user && <SignupPromptPopup />}
     </>
+  );
+}
+
+/** The featured trail card — links to that trail's own indexable page when
+ * it has one (so it's not just a decorative display), plain otherwise. */
+function TrailHeroCard({ href, children }: { href: string | null; children: React.ReactNode }) {
+  const className = "texture-grain relative block overflow-hidden bg-[var(--color-burgundy)] px-6 py-6 text-[var(--color-ivory)]";
+  if (!href) return <Card className={className}>{children}</Card>;
+  return (
+    <Link href={href}>
+      <Card className={className}>{children}</Card>
+    </Link>
   );
 }

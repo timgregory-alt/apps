@@ -25,13 +25,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const entries: MetadataRoute.Sitemap = [
     { url: BASE_URL, changeFrequency: "weekly", priority: 1 },
+    { url: `${BASE_URL}/trails/founders`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE_URL}/rewards`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${BASE_URL}/vip`, changeFrequency: "monthly", priority: 0.4 },
   ];
 
-  // Non-default trails get their own indexable URL (the default trail's
-  // content already lives at the bare homepage above, so adding it again
-  // would just be a duplicate). /?trail= links redirect here now.
+  // Non-default trails get their own indexable URL. The default trail gets
+  // one too, but at the dedicated /trails/founders page (above) rather than
+  // /trails/<its db slug> — that path stays a redirect to "/" to avoid a
+  // second URL with identical content. /?trail= links redirect to here now.
   for (const trail of liveTrails) {
     if (trail.slug === DEFAULT_TRAIL_SLUG) continue;
     entries.push({
