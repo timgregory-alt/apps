@@ -1,11 +1,11 @@
-"use client";
-
-import { useState } from "react";
-import { ChevronDown, Clock, MapPin } from "lucide-react";
+import { ChevronDown, MapPin, Phone } from "lucide-react";
 import { WineryHoursRow } from "@/components/winery/WineryHoursRow";
-import { cn } from "@/lib/utils";
 import type { Winery, WineryHours, WineryWeeklyHours } from "@/lib/types";
 
+/** A native <details> disclosure instead of a useState-driven client
+ * component — the address/hours/phone markup is always present in the
+ * server-rendered HTML this way (just visually collapsed), so it's there
+ * for a crawler that doesn't simulate a tap, not only after hydration. */
 export function WineryDetailsList({
   winery,
   hoursSeasons = [],
@@ -15,37 +15,25 @@ export function WineryDetailsList({
   hoursSeasons?: WineryHours[];
   weeklyHours?: WineryWeeklyHours[];
 }) {
-  const [open, setOpen] = useState(false);
-
   return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--color-line)] bg-white/60">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between gap-2 px-4 py-3.5"
-        aria-expanded={open}
-      >
+    <details open className="group overflow-hidden rounded-2xl border border-[var(--color-line)] bg-white/60">
+      <summary className="flex w-full cursor-pointer list-none items-center justify-between gap-2 px-4 py-3.5 marker:content-none [&::-webkit-details-marker]:hidden">
         <span className="text-xs font-medium uppercase tracking-[0.2em] text-[var(--color-charcoal)]/45">
           Winery Info
         </span>
         <ChevronDown
           size={15}
           strokeWidth={2.5}
-          className={cn(
-            "shrink-0 text-[var(--color-charcoal)]/45 transition-transform",
-            open && "rotate-180"
-          )}
+          className="shrink-0 text-[var(--color-charcoal)]/45 transition-transform group-open:rotate-180"
         />
-      </button>
+      </summary>
 
-      {open && (
-        <dl className="flex flex-col divide-y divide-[var(--color-line)] border-t border-[var(--color-line)]">
-          <Row icon={MapPin} label="Address" value={winery.address} />
-          <WineryHoursRow fallbackHours={winery.hours} seasons={hoursSeasons} weeklyHours={weeklyHours} />
-          {winery.phone && <Row icon={Clock} label="Phone" value={winery.phone} />}
-        </dl>
-      )}
-    </div>
+      <dl className="flex flex-col divide-y divide-[var(--color-line)] border-t border-[var(--color-line)]">
+        <Row icon={MapPin} label="Address" value={winery.address} />
+        <WineryHoursRow fallbackHours={winery.hours} seasons={hoursSeasons} weeklyHours={weeklyHours} />
+        {winery.phone && <Row icon={Phone} label="Phone" value={winery.phone} />}
+      </dl>
+    </details>
   );
 }
 

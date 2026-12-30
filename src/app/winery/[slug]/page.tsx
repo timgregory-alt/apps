@@ -91,6 +91,19 @@ export default async function WineryDetailPage({
   const meadWines = allWineryWines.filter((w) => w.style === "mead");
   const wineryCustomTastings = customTastings.filter((t) => t.winery_id === winery.id);
 
+  const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  // Only built from the structured weekly_hours table, never parsed from the
+  // free-text `hours` field — that text varies too much in format to convert
+  // reliably, and wrong structured data is worse than omitting it.
+  const openingHoursSpecification = weeklyHours
+    .filter((h) => !h.is_closed && h.open_time && h.close_time)
+    .map((h) => ({
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: DAY_NAMES[h.day_of_week],
+      opens: h.open_time!.slice(0, 5),
+      closes: h.close_time!.slice(0, 5),
+    }));
+
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
@@ -111,6 +124,7 @@ export default async function WineryDetailPage({
       latitude: winery.latitude,
       longitude: winery.longitude,
     },
+    ...(openingHoursSpecification.length > 0 && { openingHoursSpecification }),
     sameAs: [winery.website_url, winery.instagram_url].filter(Boolean),
   };
 
