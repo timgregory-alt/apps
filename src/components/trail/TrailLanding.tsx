@@ -107,7 +107,7 @@ export async function TrailLanding({
           <h1 className="font-serif-elegant mt-2 text-[2.75rem] italic leading-[1.05] text-[var(--color-charcoal)] [text-shadow:0_2px_18px_rgba(250,246,238,0.9)]">
             Explore Tennessee
             <br />
-            Wine Country
+            Wine Trails
           </h1>
         </header>
 
