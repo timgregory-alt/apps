@@ -31,11 +31,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Non-default trails get their own indexable URL (the default trail's
   // content already lives at the bare homepage above, so adding it again
-  // as a ?trail= query would just be a duplicate).
+  // would just be a duplicate). /?trail= links redirect here now.
   for (const trail of liveTrails) {
     if (trail.slug === DEFAULT_TRAIL_SLUG) continue;
     entries.push({
-      url: `${BASE_URL}/?trail=${encodeURIComponent(trail.slug)}`,
+      url: `${BASE_URL}/trails/${trail.slug}`,
       changeFrequency: "weekly",
       priority: 0.7,
     });
