@@ -67,18 +67,20 @@ export default async function VipPage() {
 
                 {event.locked ? (
                   <div className="min-w-0 flex-1">
-                    <p className="flex items-center gap-1.5 text-sm font-medium text-[var(--color-charcoal)]/50">
-                      <Lock size={13} strokeWidth={2} />
-                      Subscribers only for now
+                    <p className="truncate text-sm font-medium text-[var(--color-charcoal)]">{event.title}</p>
+                    <p className="text-xs text-[var(--color-charcoal)]/55">
+                      {event.winery_name}
+                      {event.event_time ? ` · ${event.event_time}` : ""}
                     </p>
-                    <p className="mt-1 text-xs text-[var(--color-charcoal)]/45">
-                      at {event.winery_name} — opens to everyone closer to the date.
-                    </p>
+                    {event.description && (
+                      <p className="mt-1 text-xs text-[var(--color-charcoal)]/60">{event.description}</p>
+                    )}
                     <Link
                       href="/profile#premium"
-                      className="mt-2 inline-block text-xs font-medium text-[var(--color-burgundy)] underline underline-offset-2"
+                      className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[var(--color-burgundy)] underline underline-offset-2"
                     >
-                      Unlock with Premium
+                      <Lock size={11} strokeWidth={2} />
+                      Subscribers get first access — unlock with Premium
                     </Link>
                   </div>
                 ) : (
